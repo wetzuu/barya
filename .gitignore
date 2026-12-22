@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Android / Gradle build output
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.apk
+*.aab
+
+# Release signing key: keep it out of git
+android/keystore.properties
+android/keystore/
+*.jks
+*.keystore
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

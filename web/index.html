@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Barya</title>
+    <meta name="theme-color" content="#FDF8F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#221C18" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Barya: a cozy cookie-jar budget app for everyday pesos." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Barya" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- In the Android app, match the phone's light/dark mode before first paint -->
+    <script>
+      try {
+        if (window.BaryaAndroid) document.documentElement.dataset.theme = BaryaAndroid.theme();
+      } catch (e) {}
+    </script>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#E8836B"
+            stroke-width="2"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="8" y="2.5" width="8" height="3.5" rx="1" fill="#C99B6D" stroke="#C99B6D" />
+            <path d="M7 6h10v2.5c2 1 3 2.6 3 4.5v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6c0-1.9 1-3.5 3-4.5z" />
+            <path
+              d="M4.3 14.5h15.4v4.5a2.5 2.5 0 0 1-2.5 2.5H6.8a2.5 2.5 0 0 1-2.5-2.5z"
+              fill="#E8836B"
+              stroke="none"
+            /></svg
+          >Barya
+        </div>
+      </header>
+      <div class="greet">
+        <span class="gi" id="gIcon" aria-hidden="true"></span>
+        <div>
+          <h1 id="greet">Magandang <em>araw</em>!</h1>
+          <p id="gDate"></p>
+        </div>
+      </div>
+
+      <main>
+        <section id="v-jars" class="view">
+          <div class="hero">
+            <div>
+              <p class="lab">Available balance</p>
+              <div id="total" class="big">₱0</div>
+              <p id="totsub" class="mut sm"></p>
+            </div>
+            <button class="btn pri" id="addBal">+ Add balance</button>
+          </div>
+          <div class="inst" id="instBar" hidden>
+            <img src="icons/icon-192.png" alt="" width="44" height="44" /><span class="tm"
+              ><b>Install Barya</b><small id="instBarTxt">Opens full-screen and works offline.</small></span
+            ><button class="btn pri" id="instBarBtn">Install</button
+            ><button class="x" id="instX" aria-label="Dismiss">×</button>
+          </div>
+          <div class="welcome" id="welcome" hidden>
+            <h3>Welcome to Barya!</h3>
+            <p>
+              Add your allowance or salary to start. Barya spreads it over the rest of the month as your daily limit.
+              Log spending by tapping the Expenses for the day jar.
+            </p>
+            <button class="btn pri" id="wAdd">Add my balance</button>
+          </div>
+          <button class="dayc" id="dayJar" aria-label="Expenses for the day: open quick add"></button>
+          <div class="sec-h">
+            <h2>Savings goals</h2>
+            <button class="link" id="newGoal">+ New goal</button>
+          </div>
+          <div id="goals" class="jars"></div>
+          <div class="sec-h">
+            <h2>Recent</h2>
+            <button class="link" data-go="history">See all</button>
+          </div>
+          <div id="recent" class="list"></div>
+        </section>
+
+        <section id="v-insights" class="view" hidden>
+          <h1 class="pt">Insights</h1>
+          <div class="mswitch">
+            <button class="rnd" id="mPrev" aria-label="Previous month">‹</button><b id="mLabel"></b
+            ><button class="rnd" id="mNext" aria-label="Next month">›</button>
+          </div>
+          <div class="card">
+            <div class="chh">
+              <div>
+                <p>Spent this month</p>
+                <b id="mSpent"></b>
+              </div>
+              <div class="r">
+                <p>Busiest day</p>
+                <b id="mPeak"></b>
+              </div>
+            </div>
+            <div class="chart">
+              <svg id="chart" height="200" role="img" aria-label="Daily spending for the selected month"></svg>
+              <div id="tip" class="tip" hidden></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Monthly snapshot</h3>
+            <div class="stats" id="stats"></div>
+            <div id="meter"></div>
+          </div>
+          <div class="card">
+            <h3>Where it went</h3>
+            <div id="brk"></div>
+          </div>
+        </section>
+
+        <section id="v-history" class="view" hidden>
+          <div class="ph">
+            <h1 class="pt">History</h1>
+            <button class="link" id="addTx">+ Add</button>
+          </div>
+          <input id="q" type="search" placeholder="Search transactions" aria-label="Search transactions" />
+          <div class="seg" id="seg">
+            <button data-f="all" class="on">All</button><button data-f="out">Spent</button
+            ><button data-f="in">Added</button><button data-f="savings">Savings</button>
+          </div>
+          <div id="hist" class="list"></div>
+        </section>
+
+        <section id="v-options" class="view" hidden>
+          <h1 class="pt">Settings</h1>
+          <div class="card" id="instCard" hidden>
+            <h3>Install Barya</h3>
+            <p class="mut sm" id="instTxt" style="margin-top: 4px"></p>
+            <button class="btn pri wide" id="instBtn" style="margin-top: 14px" hidden>Install app</button>
+          </div>
+          <div class="card">
+            <h3>How your daily limit works</h3>
+            <p class="mut sm" style="margin-top: 4px">
+              Your available balance is spread over the days left in the month, including today. Spend less today and
+              tomorrow's limit grows. Money in savings goals isn't counted.
+            </p>
+          </div>
+          <div class="card">
+            <div class="row">
+              <h3>Savings goals</h3>
+              <button class="link" id="newGoal2">+ New goal</button>
+            </div>
+            <div id="sGoals"></div>
+          </div>
+          <div class="card">
+            <div class="row">
+              <h3>Quick-add shortcuts</h3>
+              <button class="link" id="newCut2">+ New</button>
+            </div>
+            <div id="sCuts"></div>
+          </div>
+          <div class="card">
+            <h3>Back up or move your data</h3>
+            <p class="mut sm" style="margin-top: 4px">
+              Save everything as a .json file, then import it on another phone or copy of Barya.
+            </p>
+            <div class="dbtns">
+              <button class="btn pri" id="exp">Export .json</button
+              ><button class="btn ghost" id="imp">Import .json</button>
+            </div>
+            <input type="file" id="impFile" accept=".json,application/json" hidden />
+          </div>
+          <div class="card">
+            <h3>Start over</h3>
+            <p class="mut sm" style="margin-top: 4px">
+              Everything is saved on this device only. Amounts are in Philippine pesos (₱).
+            </p>
+            <button class="btn danger wide" id="clear" style="margin-top: 14px">Clear all data</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button data-go="jars">
+        <span class="pi"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="8" y="2.5" width="8" height="3.5" rx="1" />
+            <path d="M7 6h10v2.5c2 1 3 2.6 3 4.5v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6c0-1.9 1-3.5 3-4.5z" />
+            <path d="M4 14.5h16" /></svg></span
+        >Jars
+      </button>
+      <button data-go="insights">
+        <span class="pi"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 20h16" />
+            <rect x="5" y="11" width="3.5" height="6" rx="1" />
+            <rect x="10.25" y="5" width="3.5" height="12" rx="1" />
+            <rect x="15.5" y="13" width="3.5" height="4" rx="1" /></svg></span
+        >Insights
+      </button>
+      <button data-go="history">
+        <span class="pi"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7.5V12l3 2" /></svg></span
+        >History
+      </button>
+      <button data-go="options">
+        <span class="pi"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="10" cy="17" r="2" /></svg></span
+        >Settings
+      </button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span id="toastMsg"></span><button id="undo">Undo</button>
+    </div>
+    <div id="scrim" class="scrim" hidden></div>
+    <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Details" hidden>
+      <div class="grab"></div>
+      <div id="sb"></div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
